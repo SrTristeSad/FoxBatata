@@ -28,12 +28,18 @@ não possuem ações próprias. A arte do quarto é geométrica, não definitiva
 ## Mensagens
 
 Abra Mensagens no quarto, escreva e clique Enviar ou pressione Enter.
-O chat tem balões, datas, horários, rolagem, indicador de digitação e
+A interface tem cabeçalho verde, avatar da personagem, perfil de contato,
+balões com cauda, datas, horários, rolagem, indicador de digitação e
 histórico local de até 200 mensagens. Mensagens aceitam até 600 bytes.
 As respostas são regras provisórias, sensíveis à fome, energia, humor e sono.
 O módulo `core/dialogue.lua` é o ponto de integração de um futuro provedor
 de IA; a versão atual não usa IA, rede, notificações ou microfone.
 Conversas são salvas no mesmo progresso local, sem criptografia.
+Um tique indica envio local pendente; dois tiques azuis indicam que o
+provedor local respondeu (não são confirmações de uma rede externa).
+O seletor de emojis funciona; câmera, anexos e chamadas exibem aviso de
+indisponibilidade. A foto de perfil é um recorte do desenho original
+em `assets/chat/flurry-avatar.png`. Não há envio de fotos nesta versão.
 A interface e o comportamento do teclado ainda precisam de teste no
 Solar2D Simulator e, futuramente, em Android.
 
