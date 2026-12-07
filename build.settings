@@ -1,0 +1,12 @@
+settings = {
+    orientation = {
+        default = "portrait",
+        supported = { "portrait" }
+    },
+    window = {
+        defaultMode = "normal",
+        defaultViewWidth = 324,
+        defaultViewHeight = 648,
+        resizable = false
+    }
+}
