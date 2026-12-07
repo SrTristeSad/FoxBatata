@@ -1,6 +1,8 @@
 local ui = require("ui.components")
 local model = require("core.chat")
 local widget = require("widget")
+local catalog = require("core.stickers")
+local stickerView = require("ui.sticker")
 local M = {}
 
 -- Original artwork, inspired by the layout of a familiar messenger.
@@ -52,6 +54,12 @@ local function icon(parent, x, y, kind, color, callback)
         c.strokeWidth=1.5; c:setStrokeColor(unpack(color))
         circle(g,-3,-3,1.2,color); circle(g,3,-3,1.2,color)
         line(g,color,1.5,-4,3,0,5,4,3)
+    elseif kind == "sticker" then
+        local c=ui.rect(g,0,0,20,20,4,{0,0,0,0})
+        c.strokeWidth=1.5; c:setStrokeColor(unpack(color))
+        line(g,color,1.5,2,10,2,3,10,3)
+        circle(g,-4,-4,1.2,color); circle(g,4,-4,1.2,color)
+        line(g,color,1.4,-4,0,0,2,4,0)
     elseif kind == "clip" then
         line(g,color,1.8,-5,6,5,-4,7,-4,9,-1,8,2,-3,13,-8,13,-11,10,-11,5,1,-7)
     elseif kind == "camera" then
@@ -105,7 +113,7 @@ function M.create(navigate,state,persist)
     local top,bottom=ui.bounds()
     local chat=state.chat
     local closed,rendered=false,-1
-    local scroll,field,list,overlay
+    local scroll,field,list,overlay,picker
     local visibleCount=40
     local warning,status
     local header=60
@@ -136,7 +144,7 @@ function M.create(navigate,state,persist)
     end
 
     local function openProfile()
-        if closed or overlay then return end
+        if closed or overlay or picker then return end
         native.setKeyboardFocus(nil)
         field.isVisible=false
         overlay=display.newGroup()
@@ -208,6 +216,20 @@ function M.create(navigate,state,persist)
                 previousDate=date
             end
             local outgoing=message.role=="player"
+            if message.kind=="sticker" then
+                local x=outgoing and 270 or 90
+                stickerView.create(list,message.stickerId,x,y+65,130)
+                local stamp=os.date("%H:%M",message.at)
+                ui.rect(list,x+30,y+135, outgoing and 65 or 45,20,7,{0.97,0.96,0.94})
+                ui.text(list,stamp,x+(outgoing and 22 or 30),y+135,10,C.muted)
+                if outgoing then
+                    local pending=chat.pending and i==#chat.messages
+                    local color=pending and C.muted or C.blue
+                    line(list,color,1.5,x+43,y+135,x+47,y+138,x+54,y+131)
+                    if not pending then line(list,color,1.5,x+48,y+135,x+51,y+138,x+58,y+131) end
+                end
+                y=y+151
+            else
             local color=outgoing and C.sent or C.white
             local bubble=display.newGroup()
             list:insert(bubble)
@@ -244,6 +266,7 @@ function M.create(navigate,state,persist)
                 if not pending then line(bubble,tickColor,1.5,tx-1,ty+1,tx+2,ty+4,tx+9,ty-4) end
             end
             y=y+h+5
+            end
         end
         local total=math.max(viewHeight,y+8)
         scroll:setScrollHeight(total)
@@ -253,7 +276,7 @@ function M.create(navigate,state,persist)
 
     local lastSend=-1000
     local function send()
-        if closed or overlay or system.getTimer()-lastSend<350 then return end
+        if closed or overlay or picker or system.getTimer()-lastSend<350 then return end
         local ok,err=model.send(chat,field.text or "",os.time())
         if not ok then warning.text=err; return end
         lastSend=system.getTimer()
@@ -262,6 +285,47 @@ function M.create(navigate,state,persist)
         warning.text=persist() and "" or "Falha ao salvar."
         render(true)
         status.text="digitando..."
+    end
+
+    local function closePicker()
+        if picker then display.remove(picker); picker=nil end
+        if field and not closed then field.isVisible=true end
+    end
+
+    local function openPicker()
+        if closed or overlay or picker then return end
+        native.setKeyboardFocus(nil)
+        field.isVisible=false
+        picker=display.newGroup()
+        group:insert(picker)
+        local shade=ui.rect(picker,180,360,360,720,0,{0,0,0,0.25})
+        shade:addEventListener("tap",function() closePicker(); return true end)
+        shade:addEventListener("touch",function() return true end)
+        local panel=ui.rect(picker,180,bottom-174,360,348,14,{0.98,0.98,0.97})
+        panel:addEventListener("tap",function() return true end)
+        ui.text(picker,"Figurinhas • Flurry",180,bottom-326,18,C.ink)
+        ui.button(picker,"X",333,bottom-326,36,32,closePicker)
+        for i,item in ipairs(catalog.items) do
+            local id=item.id
+            local col=(i-1)%4
+            local row=math.floor((i-1)/4)
+            local x=45+col*90
+            local y=bottom-264+row*96
+            local tile=display.newGroup()
+            picker:insert(tile)
+            ui.rect(tile,x,y,82,87,8,{1,1,1})
+            stickerView.create(tile,id,x,y-8,63)
+            ui.text(tile,item.label,x,y+32,10,C.muted)
+            tile:addEventListener("tap",function()
+                local ok,err=model.sendSticker(chat,id,os.time())
+                closePicker()
+                if not ok then warning.text=err; return true end
+                warning.text=persist() and "" or "Falha ao salvar."
+                render(true)
+                status.text="digitando..."
+                return true
+            end)
+        end
     end
 
     icon(group,25,bottom-28,"smile",C.muted,function()
@@ -273,7 +337,7 @@ function M.create(navigate,state,persist)
             end)
     end)
     icon(group,254,bottom-28,"clip",C.muted,function() unavailable("Anexos") end)
-    icon(group,287,bottom-28,"camera",C.muted,function() unavailable("Fotos") end)
+    icon(group,287,bottom-28,"sticker",C.muted,openPicker)
     circle(group,332,bottom-28,23,C.action)
     icon(group,332,bottom-28,"send",C.white,send)
 
@@ -290,6 +354,7 @@ function M.create(navigate,state,persist)
 
     local function cleanup()
         closed=true
+        if picker then display.remove(picker); picker=nil end
         if field then
             native.setKeyboardFocus(nil)
             field:removeSelf()

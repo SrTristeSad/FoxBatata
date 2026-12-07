@@ -37,9 +37,14 @@ de IA; a versão atual não usa IA, rede, notificações ou microfone.
 Conversas são salvas no mesmo progresso local, sem criptografia.
 Um tique indica envio local pendente; dois tiques azuis indicam que o
 provedor local respondeu (não são confirmações de uma rede externa).
-O seletor de emojis funciona; câmera, anexos e chamadas exibem aviso de
-indisponibilidade. A foto de perfil é um recorte do desenho original
+O seletor de emojis funciona; anexos e chamadas exibem aviso de
+indisponibilidade. O botão de figurinhas abre uma grade com dez expressões. A foto de perfil é um recorte do desenho original
 em `assets/chat/flurry-avatar.png`. Não há envio de fotos nesta versão.
+Jogador e Flurry podem enviar figurinhas estáticas. As mensagens de
+figurinha são salvas pelo ID; as respostas locais podem escolher uma
+figurinha conforme o contexto e as necessidades. Arte vetorial provisória
+é substituível por PNGs em `assets/chat/stickers/` (veja README da pasta).
+Figurinhas animadas e importação de pacotes externos ainda não implementadas.
 A interface e o comportamento do teclado ainda precisam de teste no
 Solar2D Simulator e, futuramente, em Android.
 
@@ -63,3 +68,4 @@ Na raiz, com Lua instalado:
 
     lua tests/needs_test.lua
     lua tests/chat_test.lua
+    lua tests/stickers_test.lua
