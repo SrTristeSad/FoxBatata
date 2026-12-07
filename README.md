@@ -1,6 +1,6 @@
 # FoxBatata
 
-Jogo 2D em Lua com Solar2D, inicialmente desenvolvido no Windows
+Jogo 2D em Lua com Solar2D, desenvolvido inicialmente no Windows,
 com layout vertical para futura distribuição Android.
 
 ## Executar no Windows
@@ -8,27 +8,37 @@ com layout vertical para futura distribuição Android.
 1. Instale o [Solar2D](https://solar2d.com/).
 2. Clone ou baixe este repositório.
 3. Abra o Solar2D Simulator e selecione o arquivo `main.lua`.
-4. Escolha uma skin vertical de celular no simulador.
+4. Escolha uma skin vertical de celular.
 
-A configuração lógica usa 360 × 720 unidades, 60 FPS e escala letterbox.
-Uma futura compilação desktop usa janela de 324 × 648; o simulador
-usa as dimensões da skin selecionada. Os botões usam eventos tap
-para mouse e toque.
+Resolução lógica 360 × 720, 60 FPS, escala letterbox. A compilação desktop
+usa janela de 324 × 648; no simulador valem as dimensões da skin selecionada.
 
-## Estado inicial
+## Protótipo do quarto
 
-- Quarto com formas geométricas provisórias.
-- Navegação entre quarto e tela de mensagens.
-- Sem IA, envio de mensagens, salvamento ou sprite final nesta versão.
-- Não exige servidor nem dependências adicionais além do Solar2D.
+- Quatro indicadores: saciedade, higiene, energia e humor.
+- Toque na cama para dormir ou acordar. A energia recupera durante o sono.
+- Necessidades diminuem com o tempo, inclusive fora do jogo (limite de 12 h).
+- Janela muda entre dia e noite conforme o horário local.
+- Salvamento local em dois arquivos JSON alternados, a cada 30 s e ao suspender/sair.
+- Mensagens: navegação para tela provisória; ainda sem envio nem IA.
+- Sem servidor e sem dependências além do Solar2D.
+
+Valores iniciais e taxas são provisórios. A alimentação e higiene serão
+implementadas em etapas futuras. A arte do quarto é geométrica, não definitiva.
+
+## Arte
+
+Adicione `assets/character.png` com seu desenho completo, sem separar camadas.
+Veja `assets/README.md`.
 
 ## Estrutura
 
-- `main.lua`: navegação e inicialização.
-- `config.lua`: configuração da área lógica.
-- `build.settings`: orientação e janela desktop.
-- `scenes/`: ambientes do jogo.
+- `main.lua`: navegação, estado e ciclo de vida.
+- `core/needs.lua`: regras de necessidades independentes do motor.
+- `core/save.lua`: persistência local.
+- `scenes/`: quarto e chat.
 - `ui/`: componentes reutilizáveis.
+- `tests/`: testes da lógica de necessidades.
 
-A arte autoral será adicionada posteriormente, sem necessidade de
-separar suas camadas nesta etapa.
+Para testar as regras sem o motor, execute `lua tests/needs_test.lua` a partir
+da raiz, com Lua instalado. A interface precisa de testes no Solar2D Simulator.
