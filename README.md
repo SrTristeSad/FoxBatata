@@ -37,8 +37,8 @@ de IA; a versão atual não usa IA, rede, notificações ou microfone.
 Conversas são salvas no mesmo progresso local, sem criptografia.
 Um tique indica envio local pendente; dois tiques azuis indicam que o
 provedor local respondeu (não são confirmações de uma rede externa).
-O seletor de emojis funciona; anexos e chamadas exibem aviso de
-indisponibilidade. O botão de figurinhas abre uma grade com dez expressões. A foto de perfil é um recorte do desenho original
+O botão de expressões abre uma grade com dez figurinhas e acesso aos
+emojis. Câmera, anexos e chamadas exibem aviso de indisponibilidade. A foto de perfil é um recorte do desenho original
 em `assets/chat/flurry-avatar.png`. Não há envio de fotos nesta versão.
 Jogador e Flurry podem enviar figurinhas estáticas. As mensagens de
 figurinha são salvas pelo ID; as respostas locais podem escolher uma
