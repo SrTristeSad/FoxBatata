@@ -292,6 +292,15 @@ function M.create(navigate,state,persist)
         if field and not closed then field.isVisible=true end
     end
 
+    local function openEmoji()
+        native.showAlert("Emojis","Escolha um emoji",{"😊","❤️","😂","Cancelar"},
+            function(e)
+                if closed or overlay or picker or e.action~="clicked" or e.index>3 then return end
+                local emojis={"😊","❤️","😂"}
+                field.text=(field.text or "")..emojis[e.index]
+            end)
+    end
+
     local function openPicker()
         if closed or overlay or picker then return end
         native.setKeyboardFocus(nil)
@@ -303,7 +312,11 @@ function M.create(navigate,state,persist)
         shade:addEventListener("touch",function() return true end)
         local panel=ui.rect(picker,180,bottom-174,360,348,14,{0.98,0.98,0.97})
         panel:addEventListener("tap",function() return true end)
-        ui.text(picker,"Figurinhas • Flurry",180,bottom-326,18,C.ink)
+        ui.text(picker,"Figurinhas",183,bottom-326,18,C.ink)
+        ui.button(picker,"Emojis",49,bottom-326,76,32,function()
+            closePicker()
+            openEmoji()
+        end)
         ui.button(picker,"X",333,bottom-326,36,32,closePicker)
         for i,item in ipairs(catalog.items) do
             local id=item.id
@@ -328,16 +341,9 @@ function M.create(navigate,state,persist)
         end
     end
 
-    icon(group,25,bottom-28,"smile",C.muted,function()
-        native.showAlert("Emojis","Escolha um emoji",{"😊","❤️","😂","Cancelar"},
-            function(e)
-                if closed or overlay or e.action~="clicked" or e.index>3 then return end
-                local emojis={"😊","❤️","😂"}
-                field.text=(field.text or "")..emojis[e.index]
-            end)
-    end)
+    icon(group,25,bottom-28,"smile",C.muted,openPicker)
     icon(group,254,bottom-28,"clip",C.muted,function() unavailable("Anexos") end)
-    icon(group,287,bottom-28,"sticker",C.muted,openPicker)
+    icon(group,287,bottom-28,"camera",C.muted,function() unavailable("Fotos") end)
     circle(group,332,bottom-28,23,C.action)
     icon(group,332,bottom-28,"send",C.white,send)
 
