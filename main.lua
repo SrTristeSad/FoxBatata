@@ -4,9 +4,12 @@ display.setDefault("background", 0.10, 0.08, 0.15)
 local bedroom = require("scenes.bedroom")
 local chat = require("scenes.chat")
 local needs = require("core.needs")
+local chatModel = require("core.chat")
 local save = require("core.save")
-local state = needs.new(os.time(), save.load())
-local current, refresh
+local raw = save.load()
+local state = needs.new(os.time(), raw)
+state.chat = chatModel.new(raw and raw.chat, os.time())
+local current, refresh, cleanup
 
 local function persist()
     local ok = save.write(state)
@@ -17,23 +20,27 @@ end
 local function navigate(name)
     needs.advance(state, os.time())
     refresh = nil
+    if cleanup then cleanup(); cleanup = nil end
     if current then display.remove(current); current = nil end
     if name == "chat" then
-        current = chat.create(navigate)
+        current, refresh, cleanup = chat.create(navigate, state, persist)
     else
         current, refresh = bedroom.create(navigate, state, persist)
     end
 end
 
-navigate("bedroom")
-persist()
-
 local function tick()
-    needs.advance(state, os.time())
+    local now = os.time()
+    needs.advance(state, now)
+    if chatModel.advance(state.chat, state, now) then persist() end
     if refresh then refresh() end
 end
 
-timer.performWithDelay(5000, tick, 0)
+navigate("bedroom")
+tick()
+persist()
+
+timer.performWithDelay(1000, tick, 0)
 timer.performWithDelay(30000, function() tick(); persist() end, 0)
 
 Runtime:addEventListener("system", function(event)

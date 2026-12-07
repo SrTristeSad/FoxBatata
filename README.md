@@ -20,11 +20,22 @@ usa janela de 324 × 648; no simulador valem as dimensões da skin selecionada.
 - Necessidades diminuem com o tempo, inclusive fora do jogo (limite de 12 h).
 - Janela muda entre dia e noite conforme o horário local.
 - Salvamento local em dois arquivos JSON alternados, a cada 30 s e ao suspender/sair.
-- Mensagens: navegação para tela provisória; ainda sem envio nem IA.
 - Sem servidor e sem dependências além do Solar2D.
 
-Valores iniciais e taxas são provisórios. A alimentação e higiene serão
-implementadas em etapas futuras. A arte do quarto é geométrica, não definitiva.
+Valores iniciais e taxas são provisórios. Alimentação e higiene ainda
+não possuem ações próprias. A arte do quarto é geométrica, não definitiva.
+
+## Mensagens
+
+Abra Mensagens no quarto, escreva e clique Enviar ou pressione Enter.
+O chat tem balões, datas, horários, rolagem, indicador de digitação e
+histórico local de até 200 mensagens. Mensagens aceitam até 600 bytes.
+As respostas são regras provisórias, sensíveis à fome, energia, humor e sono.
+O módulo `core/dialogue.lua` é o ponto de integração de um futuro provedor
+de IA; a versão atual não usa IA, rede, notificações ou microfone.
+Conversas são salvas no mesmo progresso local, sem criptografia.
+A interface e o comportamento do teclado ainda precisam de teste no
+Solar2D Simulator e, futuramente, em Android.
 
 ## Arte
 
@@ -34,11 +45,15 @@ Veja `assets/README.md`.
 ## Estrutura
 
 - `main.lua`: navegação, estado e ciclo de vida.
-- `core/needs.lua`: regras de necessidades independentes do motor.
+- `core/needs.lua`: necessidades.
 - `core/save.lua`: persistência local.
+- `core/chat.lua`: histórico e ciclo das mensagens.
+- `core/dialogue.lua`: provedor de respostas provisório.
 - `scenes/`: quarto e chat.
 - `ui/`: componentes reutilizáveis.
-- `tests/`: testes da lógica de necessidades.
+- `tests/`: testes de lógica independentes do motor.
 
-Para testar as regras sem o motor, execute `lua tests/needs_test.lua` a partir
-da raiz, com Lua instalado. A interface precisa de testes no Solar2D Simulator.
+Na raiz, com Lua instalado:
+
+    lua tests/needs_test.lua
+    lua tests/chat_test.lua
