@@ -29,7 +29,81 @@ local function meter(group, info, x, y)
     end
 end
 
+-- Artwork mode uses the original full-resolution room, without stretching.
+-- Optional assets are supplied in the Windows art-test package.
+local function createArt(navigate, state, persist)
+    local group = display.newGroup()
+    local top, bottom = ui.bounds()
+    ui.rect(group, 180, 360, 360, 720, 0, {0.76, 0.52, 0.66})
+    ui.rect(group, 180, 700, 360, 40, 0, {0.92, 0.64, 0.45})
+    local room = display.newImageRect(group, "assets/room/room.png", 360, 360 * 1672 / 941)
+    if not room then display.remove(group); return nil end
+    room.x, room.y = 180, 360
+
+    -- Coordinates follow the fixed furniture in the original illustration.
+    local bed = display.newRect(group, 73, 358, 145, 150)
+    bed:setFillColor(0, 0, 0, 0)
+    bed.isHitTestable = true
+
+    local shadow = display.newCircle(group, 175, 507, 69)
+    shadow.yScale = 0.18
+    shadow:setFillColor(0.24, 0.13, 0.20, 0.24)
+
+    local pet
+    if system.pathForFile("assets/character.png", system.ResourceDirectory) then
+        pet = display.newImage(group, "assets/character.png")
+    end
+    if pet then
+        local scale = math.min(182 / pet.width, 182 / pet.height)
+        pet:scale(scale, scale)
+        pet.x, pet.y = 175, 425
+    else
+        pet = display.newGroup()
+        group:insert(pet)
+        ui.rect(pet, 0, 0, 112, 126, 48, {0.98, 0.76, 0.52})
+        ui.text(pet, "Sprite provisório", 0, 0, 13, palette.ink, 100)
+        pet.x, pet.y = 175, 442
+    end
+
+    ui.rect(group, 180, top + 24, 340, 40, 12, palette.paper)
+    ui.text(group, "FoxBatata", 180, top + 24, 20, palette.ink)
+    local meters = {}
+    for i, info in ipairs(indicators) do
+        meters[i] = meter(group, info, 54 + (i-1)*84, top + 76)
+    end
+    ui.rect(group, 180, bottom - 94, 284, 28, 12, palette.paper)
+    local status = ui.text(group, "", 180, bottom - 94, 13, palette.ink, 270)
+    ui.button(group, "Mensagens", 180, bottom - 40, 218, 50,
+        function() navigate("chat") end)
+
+    local function refresh()
+        for i, info in ipairs(indicators) do meters[i](state[info[1]]) end
+        local hour = tonumber(os.date("%H"))
+        if hour >= 6 and hour < 18 then
+            room:setFillColor(1, 1, 1)
+        else
+            room:setFillColor(0.75, 0.76, 0.91)
+        end
+        status.text = state.sleeping and "Flurry está dormindo." or "Flurry está acordada."
+        pet.alpha = state.sleeping and 0.7 or 1
+    end
+
+    bed:addEventListener("tap", function()
+        local message = needs.toggleSleep(state, os.time())
+        refresh()
+        status.text = message
+        if not persist() then status.text = message .. " (save falhou)" end
+        return true
+    end)
+    refresh()
+    return group, refresh
+end
+
 function M.create(navigate, state, persist)
+    if system.pathForFile("assets/room/room.png", system.ResourceDirectory) then
+        local group, refresh = createArt(navigate, state, persist)
+        if group then return group, refresh end
+    end
     local group = display.newGroup()
     local top, bottom = ui.bounds()
 
